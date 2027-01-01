@@ -6,7 +6,11 @@ Gates = {
     "NAND": [1,1,1,0],
     "NOR":[1,0,0,0],
     "XOR":[0,1,1,0],
-    "XNOR":[1,0,0,1]
+    "XNOR":[1,0,0,1],
+    "NOT A": [1, 1, 0, 0],
+    "NOT B": [1, 0, 1, 0],
+    "BUFFER A": [0, 0, 1, 1],
+    "BUFFER B": [0, 1, 0, 1]
 }
 
 def identify_gate(outputs):
