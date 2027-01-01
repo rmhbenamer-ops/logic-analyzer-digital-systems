@@ -89,20 +89,6 @@ All circuits operate using 3.3 V logic levels.
 | NOR | 1000 | 1000 | PASS |
 | NOT | 10 | 10 | PASS |
 
-## Physical Implementation
-
-### NAND Gate
-
-![NAND Breadboard](docs/images/nand-breadboard.jpeg)
-
-### NOR Gate
-
-![NOR Breadboard](docs/images/nor-breadboard.jpeg)
-
-### NOT Gate
-
-![NOT Breadboard](docs/images/not-breadboard.jpeg)
-
 ## Technical Documentation
 
 - [Circuit Theory and Electrical Analysis](docs/circuit-theory.md)
