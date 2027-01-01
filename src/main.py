@@ -1,6 +1,6 @@
 from email import parser
 from src.identifier import generate_truth_table, identify_gate, identify_single_input
-from src.gpio_interface import configure_gpio, read_gate_multiple
+from src.gpio_interface import configure_gpio, read_gate_multiple, cleanup_gpio
 import argparse
 import csv
 from datetime import datetime
@@ -29,67 +29,69 @@ def main():
         parser.error("GPIO pins must be distinct")
 
     configure_gpio(args.pin_a, args.pin_b, args.pin_y)
+    try:
+        def custom_read(a, b):
+            return read_gate_multiple(a, b, args.samples)
 
-    def custom_read(a, b):
-        return read_gate_multiple(a, b, args.samples)
+        results = []
+        records = []
 
-    results = []
-    records = []
+        #Repeat testing
+        for cycle in range(1, args.cycles + 1):
 
-    #Repeat testing
-    for cycle in range(1, args.cycles + 1):
+            print(f"\nVerification cycle {cycle}/{args.cycles}")
 
-        print(f"\nVerification cycle {cycle}/{args.cycles}")
+            #Checks single or two input
+            if args.inputs == 1:
+                outputs = [
+                    custom_read(0, 0),
+                    custom_read(1, 0)
+                ]
+                gate_name = identify_single_input(outputs)
 
-        #Checks single or two input
-        if args.inputs == 1:
-            outputs = [
-                custom_read(0, 0),
-                custom_read(1, 0)
-            ]
-            gate_name = identify_single_input(outputs)
+            else:
+                outputs = generate_truth_table(custom_read)
+                gate_name = identify_gate(outputs)
 
-        else:
-            outputs = generate_truth_table(custom_read)
-            gate_name = identify_gate(outputs)
+            print("Truth table:", outputs)
+            print("Identified gate:", gate_name)
 
-        print("Truth table:", outputs)
-        print("Identified gate:", gate_name)
+            #Appends reuslt per cycle
+            results.append(gate_name)
 
-        #Appends reuslt per cycle
-        results.append(gate_name)
-
-        #Appends to records for CSV export
-        #Format: Timestamp, Cycle, Inputs, Samples, Truth Table, Identified Gate
-        records.append([datetime.now().isoformat(timespec="seconds"),cycle,args.inputs,
-                args.samples,str(outputs),gate_name
-        ])
-
-    # Check consistency across cycles
-    #All cycles provide same results
-    if len(set(results)) == 1 and results[0] != "UNKNOWN":
-        print("\nConsistent identification:", results[0])
-    else:
-        print("\nVerification inconclusive")
-
-    # Export results to CSV upon completion of loop
-    if args.csv:
-        with open(args.csv, "w", newline="") as file:
-            writer = csv.writer(file)
-            #Headings for CSV file
-            writer.writerow([
-                "Timestamp",
-                "Cycle",
-                "Inputs",
-                "Samples",
-                "Truth Table",
-                "Identified Gate"
+            #Appends to records for CSV export
+            #Format: Timestamp, Cycle, Inputs, Samples, Truth Table, Identified Gate
+            records.append([datetime.now().isoformat(timespec="seconds"),cycle,args.inputs,
+                    args.samples,str(outputs),gate_name
             ])
-            #Write records to CSV
-            writer.writerows(records)
 
-        print("Results saved!", args.csv)
+        # Check consistency across cycles
+        #All cycles provide same results
+        if len(set(results)) == 1 and results[0] != "UNKNOWN":
+            print("\nConsistent identification:", results[0])
+        else:
+            print("\nVerification inconclusive")
 
+        # Export results to CSV upon completion of loop
+        if args.csv:
+            with open(args.csv, "w", newline="") as file:
+                writer = csv.writer(file)
+                #Headings for CSV file
+                writer.writerow([
+                    "Timestamp",
+                    "Cycle",
+                    "Inputs",
+                    "Samples",
+                    "Truth Table",
+                    "Identified Gate"
+                ])
+                #Write records to CSV
+                writer.writerows(records)
+
+            print("Results saved!", args.csv)
+    #Cleanup mandatory 
+    finally:
+        cleanup_gpio()
 
 if __name__ == "__main__":
     main()

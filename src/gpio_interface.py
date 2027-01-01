@@ -77,3 +77,9 @@ def read_gate_multiple(a, b, num_samples=10):
         return 0
     else:
         return None  # Inconclusive 
+
+#General cleanup
+def cleanup_gpio():
+    A.close()
+    B.close()
+    Y.close()
