@@ -1,9 +1,12 @@
 from gpiozero import DigitalOutputDevice, DigitalInputDevice
 from time import sleep
 
-A = DigitalOutputDevice(17)
-B = DigitalOutputDevice(27)
-Y = DigitalInputDevice(22, pull_up=None, active_state=True)
+def configure_gpio(pin_a=17, pin_b=27, pin_y=22):
+    global A, B, Y
+
+    A = DigitalOutputDevice(pin_a)
+    B = DigitalOutputDevice(pin_b)
+    Y = DigitalInputDevice(pin_y, pull_up=None, active_state=True)
 
 #Simple single readings
 """def read_gate(a, b):
